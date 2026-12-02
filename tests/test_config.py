@@ -143,6 +143,14 @@ def test_use_colors(value: int, expected: bool) -> None:
     assert UvicornLoggingConfigSection(use_colors=value).as_uvicorn_config_dict()["use_colors"] is expected
 
 
+def test_ignored_log_config_is_rejected() -> None:
+    """
+    A log_config that would be ignored is an error
+    """
+    with pytest.raises(ValidationError, match="set_default_log_config = false"):
+        UvicornLoggingConfigSection.set({"log_config": "log.json"})
+
+
 def test_no_log_config() -> None:
     """
     An empty log_config disables the uvicorn default log configuration

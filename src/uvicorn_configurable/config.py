@@ -141,14 +141,14 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to logging."""
 
     set_default_log_config: bool = True
-    """If True, the default LOG_CONFIG of uvicorn is set; if False, then self.log_config is set. Default: True"""
+    """If True, the default LOG_CONFIG of uvicorn is used; if False, 'log_config' is used. Default: True"""
 
     log_config: str = ""
     """Logging configuration file. Options: dictConfig() formats: .json, .yaml. Any other format will be processed with
     fileConfig(). Set the formatters.default.use_colors and formatters.access.use_colors values to override the
     auto-detected behavior. If you wish to use a YAML file for your logging config, you will need to include PyYAML as
-    a dependency for your project or install uvicorn with the [standard] optional extras. Set to '' in order to set the
-    log_config to None. Default: ''."""
+    a dependency for your project or install uvicorn with the [standard] optional extras. A file requires
+    'set_default_log_config' to be False; '' then means that uvicorn gets no log configuration. Default: ''."""
 
     log_level: _LogLevel = ""
     """Sets the log level. Options: 'critical', 'error', 'warning', 'info', 'debug', 'trace'. Set to '' to keep the
@@ -160,6 +160,10 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
     use_colors: Annotated[int, Field(ge=-1, le=1)] = -1
     """Colored log output: -1 = auto-detect, 0 = never, 1 = always. Applies only to the uvicorn default log configuration
     (set_default_log_config = true); with your own log_config, set use_colors in that file. Default: -1."""
+
+    def __post_init__(self) -> None:
+        if self.set_default_log_config and self.log_config:
+            raise ValueError("set set_default_log_config = false to use log_config")
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornLoggingConfigSection to a dictionary suitable for Uvicorn configuration."""
