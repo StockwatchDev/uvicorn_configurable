@@ -1,4 +1,4 @@
-# Install the package
+# Install the package #
 
 `uvicorn_configurable` is available for [pypi](https://pypi.org/project/uvicorn_configurable/)
 and can hence be installed with [pip](https://pypi.org/project/pip) or
@@ -21,6 +21,10 @@ can install from our repo.
 
     # From the repo with poetry:
     poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop
+
+    # uvicorn itself, with pip or poetry:
+    py -m pip install -U uvicorn
+    poetry add uvicorn
     ```
 
 === "Linux"
@@ -36,7 +40,13 @@ can install from our repo.
 
     # From the repo with poetry:
     poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop
+
+    # uvicorn itself, with pip or poetry:
+    python -m pip install -U uvicorn
+    poetry add uvicorn
     ```
+
+`uvicorn` itself is not installed along with `uvicorn_configurable`, so add it to your project as well.
 
 We have direct dependencies on the following package(s):
 

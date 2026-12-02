@@ -13,4 +13,49 @@
 Facilitates file-based configuration for [`uvicorn`](https://github.com/encode/uvicorn), a Python ASGI web server,
 through the use of an [`application_settings`](https://github.com/StockwatchDev/application_settings) ConfigSection.
 
+## Installation ##
+
+`uvicorn` is not installed along with `uvicorn_configurable`, so install both:
+
+```console
+python -m pip install uvicorn_configurable uvicorn
+```
+
+## Usage ##
+
+Add a `UvicornConfigSection` to your config and pass it on to `uvicorn`:
+
+```python
+import uvicorn
+from application_settings import ConfigBase, config_filepath_from_cli, dataclass
+
+from uvicorn_configurable import UvicornConfigSection
+
+
+@dataclass(frozen=True)
+class ExampleConfig(ConfigBase):
+    """Config for the application."""
+
+    uvicorn_config: UvicornConfigSection = UvicornConfigSection()
+
+
+config_filepath_from_cli(ExampleConfig, load=True)
+uvicorn.run(**ExampleConfig.get().uvicorn_config.as_uvicorn_config_dict())
+```
+
+With a `config.toml` such as:
+
+```toml
+[uvicorn_config.application]
+app = "my_module:app"
+
+[uvicorn_config.socket_binding]
+port = 6543
+```
+
+run your script with `-c config.toml`. See the
+[documentation](https://stockwatchdev.github.io/uvicorn_configurable/develop/) for all options.
+
+## License ##
+
 This project is licensed under the terms of the MIT license.

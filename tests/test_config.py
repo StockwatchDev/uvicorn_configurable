@@ -7,9 +7,9 @@ import pytest
 import uvicorn
 from application_settings import ValidationError
 
-from uvicorn_configurable import UvicornConfigSection
-from uvicorn_configurable.config import (
+from uvicorn_configurable import (
     UvicornApplicationConfigSection,
+    UvicornConfigSection,
     UvicornDevelopmentConfigSection,
     UvicornHTTPConfigSection,
     UvicornHTTPSConfigSection,

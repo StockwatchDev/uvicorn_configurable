@@ -76,8 +76,8 @@ class UvicornDevelopmentConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to development."""
 
     reload: bool = False
-    """Whether or not to enable auto-reload. uvicorn_configurable currently only supports reload for reload_dirs.
-    Default: False."""
+    """Whether or not to enable auto-reload, which requires 'app' to be set and makes uvicorn ignore 'workers'. Of the
+    uvicorn settings that tune reloading, only 'reload_dirs' can be configured. Default: False."""
 
     reload_dirs: list[str] = field(default_factory=lambda: [])
     """Specify which directories to watch for python file changes. If an empty list, then by default the whole current
