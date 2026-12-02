@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A non-empty `forwarded_allow_ips` is rejected unless `set_default_forwarded_allow_ips` is `false`; it used to be
   silently ignored.
 - A `log_config` is rejected unless `set_default_log_config` is `false`; it used to be silently ignored.
+- `use_colors` `0` or `1` is rejected if `set_default_log_config` is `false`; it used to be silently ignored.
 - Requires `application_settings` 0.6.0 or newer, because of a bug with boolean values in older versions.
 
 ### Fixed 0.2.0 ###

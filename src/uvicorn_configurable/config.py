@@ -159,11 +159,14 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
 
     use_colors: Annotated[int, Field(ge=-1, le=1)] = -1
     """Colored log output: -1 = auto-detect, 0 = never, 1 = always. Applies only to the uvicorn default log configuration
-    (set_default_log_config = true); with your own log_config, set use_colors in that file. Default: -1."""
+    and requires set_default_log_config = true for 0 and 1; with your own log_config, set use_colors in that file.
+    Default: -1."""
 
     def __post_init__(self) -> None:
         if self.set_default_log_config and self.log_config:
             raise ValueError("set set_default_log_config = false to use log_config")
+        if not self.set_default_log_config and self.use_colors >= 0:
+            raise ValueError("use_colors requires set_default_log_config = true; set colors in your log_config")
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornLoggingConfigSection to a dictionary suitable for Uvicorn configuration."""

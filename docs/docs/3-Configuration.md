@@ -80,7 +80,7 @@ TOML table: `[uvicorn_config.logging]`
 | log_config | str | "" | Logging configuration file. Requires `set_default_log_config = false`, otherwise it is rejected. Supports `dictConfig()` formats (.json, .yaml); other files are processed with `fileConfig()`. With `set_default_log_config = false`, `""` means no log configuration. |
 | log_level | str | "" | Log level (`'critical'`, `'error'`, `'warning'`, `'info'`, `'debug'`, `'trace'`). `""` keeps the level of the log configuration. |
 | access_log | bool | True | Whether to enable an access log without changing the log level. |
-| use_colors | int | -1 | Colored log output: `-1` = auto-detect, `0` = never, `1` = always. Applies only if `set_default_log_config` is `True`; with your own `log_config`, set `use_colors` in that file. |
+| use_colors | int | -1 | Colored log output: `-1` = auto-detect, `0` = never, `1` = always. `0` and `1` require `set_default_log_config = true`, otherwise they are rejected; with your own `log_config`, set `use_colors` in that file. |
 
 ## Implementation ##
 
