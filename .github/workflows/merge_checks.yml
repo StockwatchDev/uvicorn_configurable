@@ -49,8 +49,18 @@ jobs:
       - name: Install packages
         run: poetry install --no-interaction --no-root --only testrunner
 
+      # tox environments are named 'py312-testing' (no dot) and just 'style' and 'docs';
+      # for a name that does not exist, tox either fails or succeeds without running anything
       - name: Run tests
-        run: poetry run tox -e py${{matrix.python}}-${{ matrix.toxenv }}
+        env:
+          PYTHON: ${{ matrix.python }}
+          TOXENV: ${{ matrix.toxenv }}
+        run: |
+          case "$TOXENV" in
+            style|docs) env_name="$TOXENV" ;;
+            *) env_name="py${PYTHON//./}-$TOXENV" ;;
+          esac
+          poetry run tox -e "$env_name"
 
       - name: Report coverage
         uses: codecov/codecov-action@v7
