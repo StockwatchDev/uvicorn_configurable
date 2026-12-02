@@ -142,11 +142,21 @@ isolated_build = true
 envlist =
     py{311,312,313,314,315}-testing
     py{311,312,313,314,315}-typing
+    py311-minuvicorn
     style
     docs
 
 [testenv]
 allowlist_externals = poetry
+
+# tests against the oldest uvicorn that the 'uvicorn' extra allows; keep both versions in line with that minimum
+[testenv:py311-minuvicorn]
+commands_pre =
+    poetry install --no-root --with testing -v
+    poetry run python -m pip install uvicorn==0.30.0
+commands =
+    poetry run python -c "from importlib.metadata import version; assert version('uvicorn') == '0.30.0'"
+    poetry run python -m pytest tests/ --import-mode importlib
 
 [testenv:py{311,312,313,314,315}-testing]
 commands_pre =
