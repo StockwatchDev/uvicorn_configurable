@@ -15,9 +15,12 @@ from uvicorn_configurable.config import (
     UvicornSocketBindingConfigSection,
     UvicornTimeoutsConfigSection,
 )
+from uvicorn_configurable.uvicorn_application_config import UvicornStandaloneConfig, run_uvicorn_from_cli
 
 __all__ = [
     "__version__",
+    "run_uvicorn_from_cli",
+    "UvicornStandaloneConfig",
     "UvicornApplicationConfigSection",
     "UvicornApplicationInterfaceConfigSection",
     "UvicornConfigSection",

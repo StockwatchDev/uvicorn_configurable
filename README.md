@@ -23,7 +23,29 @@ python -m pip install "uvicorn_configurable[uvicorn]"
 
 ## Usage ##
 
-Add a `UvicornConfigSection` to your config and pass it on to `uvicorn`:
+### Without writing code ###
+
+If you only need to configure `uvicorn`, put the app and any other settings in a `config.toml`:
+
+```toml
+[uvicorn_config.application]
+app = "my_module:app"
+
+[uvicorn_config.socket_binding]
+port = 6543
+```
+
+and run, from the directory that contains `my_module.py`:
+
+```console
+python -m uvicorn_configurable -c config.toml
+```
+
+The same can be done from your own code with `run_uvicorn_from_cli()`, which reads the `-c` option.
+
+### With your own config class ###
+
+If your application has more settings, add a `UvicornConfigSection` to your config and pass it on to `uvicorn`:
 
 ```python
 import uvicorn
@@ -43,17 +65,7 @@ config_filepath_from_cli(ExampleConfig, load=True)
 uvicorn.run(**ExampleConfig.get().uvicorn_config.as_uvicorn_config_dict())
 ```
 
-With a `config.toml` such as:
-
-```toml
-[uvicorn_config.application]
-app = "my_module:app"
-
-[uvicorn_config.socket_binding]
-port = 6543
-```
-
-run your script with `-c config.toml`. See the
+Run your script with `-c config.toml`, using a config file like the one above. See the
 [documentation](https://stockwatchdev.github.io/uvicorn_configurable/develop/) for all options.
 
 ## License ##

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added 0.2.0 ###
 
 - Support for Python 3.14 and 3.15.
+- Run `uvicorn` with only a config file: `python -m uvicorn_configurable -c config.toml`, or call
+  `run_uvicorn_from_cli()`. Both use the new `UvicornStandaloneConfig`.
 - All config section classes can be imported from `uvicorn_configurable`.
 - A `uvicorn` extra that installs `uvicorn` 0.30 or newer.
 - Options `app_dir`, `env_file`, `headers`, `reload_includes`, `reload_excludes`, `reload_delay`,

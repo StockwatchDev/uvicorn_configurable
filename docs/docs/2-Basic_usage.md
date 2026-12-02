@@ -6,6 +6,22 @@ implementation for Python. This guide explains how to use `uvicorn_configurable`
 `uvicorn` is only installed along with `uvicorn_configurable` if you ask for the `uvicorn` extra, see
 [Installation](1-Installation.md).
 
+## Without writing code ##
+
+If you only need to configure `uvicorn`, you need no configuration module of your own. Create a configuration file as
+described [below](#configuration-file) and run, from the directory that contains the module with your app:
+
+```console
+python -m uvicorn_configurable -c config.toml
+```
+
+From your own code, `run_uvicorn_from_cli()` does the same: it reads the file given with `-c` and runs `uvicorn`. Both
+use the config class `UvicornStandaloneConfig`. The app must be given as `'<module>:<attribute>'`; if it is in another
+directory, set `app_dir`.
+
+The rest of this page is for applications that define their own config class, for instance because they have more
+settings.
+
 ## Setting Up Configuration ##
 
 ### Configuration Module ###

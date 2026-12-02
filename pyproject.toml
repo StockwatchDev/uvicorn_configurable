@@ -167,7 +167,7 @@ commands =
 [testenv:py{311,312,313,314,315}-typing]
 skip_install = true
 commands_pre =
-    poetry install --with typing -v
+    poetry install --with typing --extras uvicorn -v
 commands =
     poetry run mypy ./src
 
@@ -181,7 +181,7 @@ commands =
 [testenv:style]
 skip_install = true
 commands_pre =
-    poetry install --with style -v
+    poetry install --with style --extras uvicorn -v
 commands =
     poetry run python -m black --check ./src
     poetry run isort --check --diff ./src
