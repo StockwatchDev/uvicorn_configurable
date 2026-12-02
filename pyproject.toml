@@ -23,6 +23,9 @@ classifiers = [
 ]
 dependencies = ["application-settings>=0.6.0", "pydantic>=2.7"]
 
+[project.optional-dependencies]
+uvicorn = ["uvicorn>=0.30"]
+
 [project.urls]
 Homepage = "https://github.com/StockwatchDev/uvicorn_configurable"
 Repository = "https://github.com/StockwatchDev/uvicorn_configurable"

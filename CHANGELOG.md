@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for Python 3.14 and 3.15.
 - All config section classes can be imported from `uvicorn_configurable`.
+- A `uvicorn` extra that installs `uvicorn` 0.30 or newer.
 
 ### Changed 0.2.0 ###
 

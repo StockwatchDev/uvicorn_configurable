@@ -3,7 +3,8 @@
 The `uvicorn_configurable` package is designed to simplify the configuration of the `uvicorn` ASGI web server
 implementation for Python. This guide explains how to use `uvicorn_configurable` in your Python application.
 
-`uvicorn` is not installed along with `uvicorn_configurable`, see [Installation](1-Installation.md).
+`uvicorn` is only installed along with `uvicorn_configurable` if you ask for the `uvicorn` extra, see
+[Installation](1-Installation.md).
 
 ## Setting Up Configuration ##
 

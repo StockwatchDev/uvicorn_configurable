@@ -15,10 +15,10 @@ through the use of an [`application_settings`](https://github.com/StockwatchDev/
 
 ## Installation ##
 
-`uvicorn` is not installed along with `uvicorn_configurable`, so install both:
+Install the package with the `uvicorn` extra, which brings `uvicorn` 0.30 or newer:
 
 ```console
-python -m pip install uvicorn_configurable uvicorn
+python -m pip install "uvicorn_configurable[uvicorn]"
 ```
 
 ## Usage ##

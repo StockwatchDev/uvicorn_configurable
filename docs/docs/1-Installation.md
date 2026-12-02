@@ -11,42 +11,35 @@ can install from our repo.
 === "Windows"
     ```python
     # From pypi with pip:
-    py -m pip install -U uvicorn_configurable
+    py -m pip install -U "uvicorn_configurable[uvicorn]"
 
     # From pypi with poetry:
-    poetry add uvicorn_configurable
+    poetry add "uvicorn_configurable[uvicorn]"
 
     # From the repo with pip:
-    py -m pip install git+https://github.com/StockwatchDev/uvicorn_configurable#develop
+    py -m pip install "uvicorn_configurable[uvicorn] @ git+https://github.com/StockwatchDev/uvicorn_configurable@develop"
 
     # From the repo with poetry:
-    poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop
-
-    # uvicorn itself, with pip or poetry:
-    py -m pip install -U uvicorn
-    poetry add uvicorn
+    poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop --extras uvicorn
     ```
 
 === "Linux"
     ```python
-    # From pypi:
-    python -m pip install -U uvicorn_configurable
+    # From pypi with pip:
+    python -m pip install -U "uvicorn_configurable[uvicorn]"
 
     # From pypi with poetry:
-    poetry add uvicorn_configurable
+    poetry add "uvicorn_configurable[uvicorn]"
 
     # From the repo with pip:
-    python -m pip install git+https://github.com/StockwatchDev/uvicorn_configurable#develop
+    python -m pip install "uvicorn_configurable[uvicorn] @ git+https://github.com/StockwatchDev/uvicorn_configurable@develop"
 
     # From the repo with poetry:
-    poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop
-
-    # uvicorn itself, with pip or poetry:
-    python -m pip install -U uvicorn
-    poetry add uvicorn
+    poetry add git+https://github.com/StockwatchDev/uvicorn_configurable#develop --extras uvicorn
     ```
 
-`uvicorn` itself is not installed along with `uvicorn_configurable`, so add it to your project as well.
+The `uvicorn` extra installs `uvicorn` 0.30 or newer along with the package. Leave the extra out if your project
+already depends on `uvicorn`.
 
 We have direct dependencies on the following package(s):
 
