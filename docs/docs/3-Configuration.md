@@ -40,7 +40,7 @@ is followed here as well. The description of the options is taken from the
 |-----------------------|----------|-------------|------------------|
 | set_default_log_config | bool     | True        | Whether to use the default  log configuration. |
 | log_config            | str      | ""          | Logging configuration file. Supports `dictConfig()` formats (.json, .yaml). |
-| log_level             | str      | "info"      | Log level (`'critical'`, `'error'`, `'warning'`, `'info'`, `'debug'`, `'trace'`). |
+| log_level             | str      | ""          | Log level (`'critical'`, `'error'`, `'warning'`, `'info'`, `'debug'`, `'trace'`). `""` keeps the level of the log configuration. |
 | access_log            | bool     | True        | Whether to enable an access log without changing the log level. |
 | use_colors            | int      | -1          | Enable/disable colorized log formatting. |
 
@@ -85,14 +85,14 @@ is followed here as well. The description of the options is taken from the
 | ssl_version        | int      | ssl.PROTOCOL_TLS_SERVER  | SSL version. |
 | ssl_cert_reqs      | int      | ssl.CERT_NONE            | Whether client certificates are required. |
 | ssl_ca_certs       | str      | ""                       | CA certificates file path. |
-| ssl_ciphers        | str      | "TLSv1"                  | Ciphers to use. |
+| ssl_ciphers        | str      | ""                       | Ciphers to use. `""` implies the default ciphers of Python's `ssl` module. |
 
 ## ResourceLimits
 
 | **Option**         | **Type** | **Default** | **Description** |
 |---------------------|----------|-------------|------------------|
-| limit_concurrency  | int      | -1          | Max concurrent connections/tasks. |
-| limit_max_requests | int      | -1          | Max requests before terminating the process. |
+| limit_concurrency  | int      | -1          | Max concurrent connections/tasks. Negative implies not set. |
+| limit_max_requests | int      | -1          | Max requests before terminating the process. Negative implies not set. |
 | backlog            | int      | 2048        | Max connections to hold in backlog. |
 
 ## Timeouts
@@ -100,7 +100,7 @@ is followed here as well. The description of the options is taken from the
 | **Option**                  | **Type** | **Default** | **Description** |
 |-----------------------------|----------|-------------|------------------|
 | timeout_keep_alive          | int      | 5           | Close Keep-Alive connections after timeout (seconds). |
-| timeout_graceful_shutdown   | int      | -1          | Max seconds for graceful shutdown before termination. |
+| timeout_graceful_shutdown   | int      | -1          | Max seconds for graceful shutdown before termination. Negative implies not set. |
 
 ## Uvicorn
 

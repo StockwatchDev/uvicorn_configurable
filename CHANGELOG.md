@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Project metadata follows the packaging specifications (PEP 621, PEP 639, PEP 735).
 - Development requires Poetry 2.2 or newer.
+- `log_level` defaults to `""`, so it no longer overrides the levels in a `log_config` file. If you set
+  `set_default_log_config = false` without a `log_config`, set `log_level` explicitly to keep info logging.
+- `ssl_ciphers` defaults to `""`, which implies the default ciphers of Python's `ssl` module.
+
+### Fixed 0.2.0 ###
+
+- The default `ssl_ciphers = "TLSv1"` disabled the AES-GCM and ChaCha20 suites and listed unauthenticated ones.
+- Negative values other than -1 for `limit_concurrency`, `limit_max_requests` and `timeout_graceful_shutdown`
+  were passed on to uvicorn.
 
 ### Removed 0.2.0 ###
 

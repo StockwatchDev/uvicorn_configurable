@@ -111,8 +111,9 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
     a dependency for your project or install uvicorn with the [standard] optional extras. Set to '' in order to set the
     log_config to None. Default: ''."""
 
-    log_level: str = "info"
-    """Sets the log level. Options: 'critical', 'error', 'warning', 'info', 'debug', 'trace'. Default: 'info'."""
+    log_level: str = ""
+    """Sets the log level. Options: 'critical', 'error', 'warning', 'info', 'debug', 'trace'. Set to '' to keep the
+    level of the log configuration, which is 'info' for the uvicorn default log configuration. Default: ''."""
 
     access_log: bool = True
     """Whether or not to have an access log, without changing log level. Default: True."""
@@ -131,6 +132,8 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
         else:
             if not self.log_config:
                 uvicorn_config_dict["log_config"] = None
+        if not self.log_level:
+            uvicorn_config_dict.pop("log_level")
         if self.use_colors < 0:
             uvicorn_config_dict.pop("use_colors")
         else:
@@ -261,8 +264,8 @@ class UvicornHTTPSConfigSection(ConfigSectionBase):
     ssl_ca_certs: str = ""
     """The CA certificates file; default: '', which implies not set."""
 
-    ssl_ciphers: str = "TLSv1"
-    """The ciphers to use; default: 'TLSv1'."""
+    ssl_ciphers: str = ""
+    """The ciphers to use; default: '', which implies the default ciphers of Python's ssl module."""
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornHTTPSConfigSection to a dictionary suitable for Uvicorn configuration."""
@@ -275,6 +278,9 @@ class UvicornHTTPSConfigSection(ConfigSectionBase):
             uvicorn_config_dict.pop("ssl_certfile")
         if not self.ssl_ca_certs:
             uvicorn_config_dict.pop("ssl_ca_certs")
+        if not self.ssl_ciphers:
+            # explicit None: older uvicorn versions default to the weak 'TLSv1' list when omitted
+            uvicorn_config_dict["ssl_ciphers"] = None
         return uvicorn_config_dict
 
 
@@ -285,12 +291,13 @@ class UvicornResourceLimitsConfigSection(ConfigSectionBase):
 
     limit_concurrency: int = -1
     """Maximum number of concurrent connections or tasks to allow, before issuing HTTP 503 responses. Useful for
-    ensuring known memory usage patterns even under over-resourced loads. Default: -1, which implies not set."""
+    ensuring known memory usage patterns even under over-resourced loads. A negative number implies not set.
+    Default: -1."""
 
     limit_max_requests: int = -1
     """Maximum number of requests to service before terminating the process. Useful when running together with a
-    process manager, for preventing memory leaks from impacting long-running processes. Default: -1, which implies
-    not set."""
+    process manager, for preventing memory leaks from impacting long-running processes. A negative number implies
+    not set. Default: -1."""
 
     backlog: int = 2048
     """Maximum number of connections to hold in backlog. Relevant for heavy incoming traffic. Default: 2048."""
@@ -298,9 +305,9 @@ class UvicornResourceLimitsConfigSection(ConfigSectionBase):
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornResourceLimitsConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
-        if self.limit_concurrency == -1:
+        if self.limit_concurrency < 0:
             uvicorn_config_dict.pop("limit_concurrency")
-        if self.limit_max_requests == -1:
+        if self.limit_max_requests < 0:
             uvicorn_config_dict.pop("limit_max_requests")
         return uvicorn_config_dict
 
@@ -315,12 +322,12 @@ class UvicornTimeoutsConfigSection(ConfigSectionBase):
 
     timeout_graceful_shutdown: int = -1
     """Maximum number of seconds to wait for graceful shutdown. After this timeout, the server will start terminating
-    requests. Default: -1, which implies not set."""
+    requests. A negative number implies not set. Default: -1."""
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornTimeoutsConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
-        if self.timeout_graceful_shutdown == -1:
+        if self.timeout_graceful_shutdown < 0:
             uvicorn_config_dict.pop("timeout_graceful_shutdown")
         return uvicorn_config_dict
 
