@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 import uvicorn
+from application_settings import ValidationError
 
 from uvicorn_configurable import UvicornConfigSection
 from uvicorn_configurable.config import (
@@ -12,6 +13,7 @@ from uvicorn_configurable.config import (
     UvicornDevelopmentConfigSection,
     UvicornHTTPConfigSection,
     UvicornHTTPSConfigSection,
+    UvicornImplementationConfigSection,
     UvicornLoggingConfigSection,
     UvicornProductionConfigSection,
     UvicornResourceLimitsConfigSection,
@@ -107,3 +109,48 @@ def test_no_log_config() -> None:
     An empty log_config disables the uvicorn default log configuration
     """
     assert UvicornLoggingConfigSection(set_default_log_config=False).as_uvicorn_config_dict()["log_config"] is None
+
+
+@pytest.mark.parametrize(
+    ("section", "data"),
+    [
+        (UvicornSocketBindingConfigSection, {"port": 65536}),
+        (UvicornSocketBindingConfigSection, {"port": -1}),
+        (UvicornProductionConfigSection, {"workers": -1}),
+        (UvicornLoggingConfigSection, {"log_level": "nonsense"}),
+        (UvicornLoggingConfigSection, {"use_colors": 5}),
+        (UvicornImplementationConfigSection, {"loop": "foo"}),
+        (UvicornImplementationConfigSection, {"http": "h2"}),
+        (UvicornImplementationConfigSection, {"ws": "foo"}),
+        (UvicornImplementationConfigSection, {"lifespan": "yes"}),
+        (UvicornImplementationConfigSection, {"ws_ping_timeout": -1.0}),
+        (UvicornImplementationConfigSection, {"h11_max_incomplete_event_size": 0}),
+        (UvicornHTTPSConfigSection, {"ssl_cert_reqs": 3}),
+        (UvicornResourceLimitsConfigSection, {"backlog": -1}),
+        (UvicornTimeoutsConfigSection, {"timeout_keep_alive": -1}),
+    ],
+)
+def test_invalid_values_are_rejected(section: type[Any], data: dict[str, Any]) -> None:
+    """
+    Invalid values are rejected when loading
+    """
+    with pytest.raises(ValidationError):
+        section.set(data)
+
+
+@pytest.mark.parametrize(
+    ("section", "data"),
+    [
+        (UvicornSocketBindingConfigSection, {"port": 0}),
+        (UvicornLoggingConfigSection, {"log_level": "INFO"}),
+        (UvicornImplementationConfigSection, {"loop": "my.module:factory"}),
+        (UvicornImplementationConfigSection, {"ws": "websockets-sansio"}),
+        (UvicornHTTPSConfigSection, {"ssl_cert_reqs": 2}),
+    ],
+)
+def test_valid_values_are_accepted(section: type[Any], data: dict[str, Any]) -> None:
+    """
+    Values that uvicorn accepts are kept as they are
+    """
+    config = section.set(data).as_uvicorn_config_dict()
+    assert {key: config[key] for key in data} == data

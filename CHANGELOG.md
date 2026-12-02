@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `log_level` defaults to `""`, so it no longer overrides the levels in a `log_config` file. If you set
   `set_default_log_config = false` without a `log_config`, set `log_level` explicitly to keep info logging.
 - `ssl_ciphers` defaults to `""`, which implies the default ciphers of Python's `ssl` module.
+- Invalid option values and out-of-range numbers are rejected with a `ValidationError`.
 
 ### Fixed 0.2.0 ###
 

@@ -5,6 +5,9 @@ For clarity, the division into subsections as done in the [uvicorn documentation
 is followed here as well. The description of the options is taken from the 
 [uvicorn documentation](https://www.uvicorn.org/settings/), with minor modifications where needed.
 
+Values outside the listed options, negative numbers where they have no meaning and a `port` above 65535 are
+rejected with a `ValidationError` when the configuration is loaded.
+
 ## Application
 
 | **Option** | **Type** | **Default** | **Description** |
@@ -48,15 +51,17 @@ is followed here as well. The description of the options is taken from the
 
 | **Option**                  | **Type** | **Default** | **Description** |
 |-----------------------------|----------|-------------|------------------|
-| loop                       | str      | "auto"      | Event loop implementation (`'auto'`, `'asyncio'`, `'uvloop'`). |
-| http                       | str      | "auto"      | HTTP protocol implementation (`'auto'`, `'h11'`, `'httptools'`). |
-| ws                         | str      | "auto"      | WebSocket protocol implementation (`'auto'`, `'none'`, `'websockets'`, `'wsproto'`). |
+| loop                       | str      | "auto"      | Event loop implementation (`'auto'`, `'none'`, `'asyncio'`, `'uvloop'`, `'zuvloop'`<sup>1</sup> or `'<module>:<attribute>'`). |
+| http                       | str      | "auto"      | HTTP protocol implementation (`'auto'`, `'h11'`, `'httptools'`, `'zttp'`<sup>1</sup> or `'<module>:<attribute>'`). |
+| ws                         | str      | "auto"      | WebSocket protocol implementation (`'auto'`, `'none'`, `'websockets'`, `'websockets-sansio'`<sup>1</sup>, `'wsproto'` or `'<module>:<attribute>'`). |
 | ws_max_size                | int      | 16777216    | Max WebSocket message size in bytes. |
 | ws_max_queue               | int      | 32          | Max WebSocket incoming message queue length. |
 | ws_ping_interval           | float    | 20.0        | WebSocket ping interval in seconds. |
 | ws_ping_timeout            | float    | 20.0        | WebSocket ping timeout in seconds. |
 | lifespan                   | str      | "auto"      | Lifespan protocol implementation (`'auto'`, `'on'`, `'off'`). |
 | h11_max_incomplete_event_size | int    | 16384       | Max bytes for buffering an incomplete event (h11). |
+
+<sup>1</sup> Depending on the `uvicorn` version.
 
 ## ApplicationInterface
 

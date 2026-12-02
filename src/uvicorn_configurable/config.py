@@ -4,9 +4,20 @@ from __future__ import annotations
 
 import ssl
 from dataclasses import asdict, field
-from typing import Any
+from typing import Annotated, Any, Literal
 
 from application_settings import ConfigSectionBase, attributes_doc, dataclass
+from pydantic import Field
+
+# Next to the names that uvicorn knows (which ones depends on its version), it accepts '<module>:<attribute>' strings
+_IMPORT_STRING = r"[\w.]+:[\w.]+"
+_Loop = Annotated[str, Field(pattern=rf"^(auto|none|asyncio|uvloop|zuvloop|{_IMPORT_STRING})$")]
+_Http = Annotated[str, Field(pattern=rf"^(auto|h11|httptools|zttp|{_IMPORT_STRING})$")]
+_Ws = Annotated[str, Field(pattern=rf"^(auto|none|websockets|websockets-sansio|wsproto|{_IMPORT_STRING})$")]
+# uvicorn treats log levels case-insensitively
+_LogLevel = Annotated[str, Field(pattern=r"^(?i:critical|error|warning|info|debug|trace)?$")]
+_NonNegativeInt = Annotated[int, Field(ge=0)]
+_NonNegativeFloat = Annotated[float, Field(ge=0)]
 
 
 @attributes_doc
@@ -38,7 +49,7 @@ class UvicornSocketBindingConfigSection(ConfigSectionBase):
     """Bind socket to this host. Use '0.0.0.0' to make the application available on your local network.
     IPv6 addresses are supported, for example: '::'. Default: '127.0.0.1'."""
 
-    port: int = 8000
+    port: Annotated[int, Field(ge=0, le=65535)] = 8000
     """Bind to a socket with this port. Default: 8000"""
 
     uds: str = ""
@@ -85,7 +96,7 @@ class UvicornDevelopmentConfigSection(ConfigSectionBase):
 class UvicornProductionConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to production."""
 
-    workers: int = 0
+    workers: _NonNegativeInt = 0
     """Use multiple worker processes. Set to 0 to obtain the uvicorn default, which is setting it to the
     $WEB_CONCURRENCY environment variable if available, or 1. Default: 0."""
 
@@ -111,14 +122,14 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
     a dependency for your project or install uvicorn with the [standard] optional extras. Set to '' in order to set the
     log_config to None. Default: ''."""
 
-    log_level: str = ""
+    log_level: _LogLevel = ""
     """Sets the log level. Options: 'critical', 'error', 'warning', 'info', 'debug', 'trace'. Set to '' to keep the
     level of the log configuration, which is 'info' for the uvicorn default log configuration. Default: ''."""
 
     access_log: bool = True
     """Whether or not to have an access log, without changing log level. Default: True."""
 
-    use_colors: int = -1
+    use_colors: Annotated[int, Field(ge=-1, le=1)] = -1
     """Enable / disable colorized formatting of the log records. Valid values: -1, 0, 1. A value of -1 means do not
     set, in case this is not set it will be auto-detected. A value of 0 means disable and 1 is enable. This option is
     ignored if the --log-config CLI option is used. Default: -1 (do not set). """
@@ -146,38 +157,41 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
 class UvicornImplementationConfigSection(ConfigSectionBase):  # pylint: disable=too-many-instance-attributes
     """ConfigSection for uvicorn, settings related to implementation."""
 
-    loop: str = "auto"
+    loop: _Loop = "auto"
     """Set the event loop implementation. The uvloop implementation provides greater performance, but is not compatible
-    with Windows or PyPy. Options: 'auto', 'asyncio', 'uvloop'. Default: 'auto'."""
+    with Windows or PyPy. Options: 'auto', 'none', 'asyncio', 'uvloop',
+    'zuvloop' (depending on the uvicorn version) or '<module>:<attribute>'. Default: 'auto'."""
 
-    http: str = "auto"
+    http: _Http = "auto"
     """Set the HTTP protocol implementation. The httptools implementation provides greater performance, but is not
-    compatible with PyPy. Options: 'auto', 'h11', 'httptools'. Default: 'auto'."""
+    compatible with PyPy. Options: 'auto', 'h11', 'httptools', 'zttp' (depending on the uvicorn version)
+    or '<module>:<attribute>'. Default: 'auto'."""
 
-    ws: str = "auto"
+    ws: _Ws = "auto"
     """Sets the WebSockets protocol implementation. Either of the websockets and wsproto packages are supported. Use
-    'none' to ignore all websocket requests. Options: 'auto', 'none', 'websockets', 'wsproto'. Default: 'auto'."""
+    'none' to ignore all websocket requests. Options: 'auto', 'none', 'websockets', 'websockets-sansio' (depending on the
+    uvicorn version), 'wsproto' or '<module>:<attribute>'. Default: 'auto'."""
 
-    ws_max_size: int = 16777216
+    ws_max_size: _NonNegativeInt = 16777216
     """Sets the WebSockets max message size, in bytes. Please note that this can be used only with the default
     websockets protocol. Default: 16777216."""
 
-    ws_max_queue: int = 32
+    ws_max_queue: _NonNegativeInt = 32
     """Sets the maximum length of the WebSocket incoming message queue. Please note that this can be used only with the
     default websockets protocol. Default: 32."""
 
-    ws_ping_interval: float = 20.0
+    ws_ping_interval: _NonNegativeFloat = 20.0
     """Sets the WebSockets ping interval, in seconds. Please note that this can be used only with the default
     websockets protocol. Default: 20.0."""
 
-    ws_ping_timeout: float = 20.0
+    ws_ping_timeout: _NonNegativeFloat = 20.0
     """Sets the WebSockets ping timeout, in seconds. Please note that this can be used only with the default websockets
     protocol. Default: 20.0."""
 
-    lifespan: str = "auto"
+    lifespan: Literal["auto", "on", "off"] = "auto"
     """Sets the Lifespan protocol implementation. Options: 'auto', 'on', 'off'. Default: 'auto'."""
 
-    h11_max_incomplete_event_size: int = 16384
+    h11_max_incomplete_event_size: Annotated[int, Field(ge=1)] = 16384
     """Sets the maximum number of bytes to buffer of an incomplete event. Only available for h11 HTTP protocol
     implementation. Default: '16384' (16 KB)."""
 
@@ -191,7 +205,7 @@ class UvicornImplementationConfigSection(ConfigSectionBase):  # pylint: disable=
 class UvicornApplicationInterfaceConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to application interface."""
 
-    interface: str = "auto"
+    interface: Literal["auto", "asgi3", "asgi2", "wsgi"] = "auto"
     """Select ASGI3, ASGI2, or WSGI as the application interface. Note that WSGI mode always disables WebSocket
     support, as it is not supported by the WSGI interface. Options: 'auto', 'asgi3', 'asgi2', 'wsgi'. Warning: 
     Uvicorn's native WSGI implementation is deprecated, you should switch to a2wsgi (pip install a2wsgi).
@@ -258,7 +272,7 @@ class UvicornHTTPSConfigSection(ConfigSectionBase):
     ssl_version: int = ssl.PROTOCOL_TLS_SERVER
     """The SSL version to use; default: ssl.PROTOCOL_TLS_SERVER."""
 
-    ssl_cert_reqs: int = ssl.CERT_NONE
+    ssl_cert_reqs: Annotated[int, Field(ge=0, le=2)] = ssl.CERT_NONE
     """Whether client certificate is required; default: ssl.CERT_NONE."""
 
     ssl_ca_certs: str = ""
@@ -299,7 +313,7 @@ class UvicornResourceLimitsConfigSection(ConfigSectionBase):
     process manager, for preventing memory leaks from impacting long-running processes. A negative number implies
     not set. Default: -1."""
 
-    backlog: int = 2048
+    backlog: _NonNegativeInt = 2048
     """Maximum number of connections to hold in backlog. Relevant for heavy incoming traffic. Default: 2048."""
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
@@ -317,7 +331,7 @@ class UvicornResourceLimitsConfigSection(ConfigSectionBase):
 class UvicornTimeoutsConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to timeouts."""
 
-    timeout_keep_alive: int = 5
+    timeout_keep_alive: _NonNegativeInt = 5
     """Close Keep-Alive connections if no new data is received within this timeout. Default: 5."""
 
     timeout_graceful_shutdown: int = -1

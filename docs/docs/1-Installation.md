@@ -41,3 +41,4 @@ can install from our repo.
 We have direct dependencies on the following package(s):
 
 - [application_settings](https://pypi.org/project/application_settings/)
+- [pydantic](https://pypi.org/project/pydantic/)
