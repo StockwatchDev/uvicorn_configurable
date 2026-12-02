@@ -130,9 +130,8 @@ class UvicornLoggingConfigSection(ConfigSectionBase):
     """Whether or not to have an access log, without changing log level. Default: True."""
 
     use_colors: Annotated[int, Field(ge=-1, le=1)] = -1
-    """Enable / disable colorized formatting of the log records. Valid values: -1, 0, 1. A value of -1 means do not
-    set, in case this is not set it will be auto-detected. A value of 0 means disable and 1 is enable. This option is
-    ignored if the --log-config CLI option is used. Default: -1 (do not set). """
+    """Colored log output: -1 = auto-detect, 0 = never, 1 = always. Applies only to the uvicorn default log configuration
+    (set_default_log_config = true); with your own log_config, set use_colors in that file. Default: -1."""
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornLoggingConfigSection to a dictionary suitable for Uvicorn configuration."""
@@ -229,14 +228,13 @@ class UvicornHTTPConfigSection(ConfigSectionBase):
     but is restricted to only trusting connecting IPs in the forwarded-allow-ips configuration."""
 
     set_default_forwarded_allow_ips: bool = True
-    """Whether or not to appy the uvicorn default for 'forwarded_allow_ips', which equals the $FORWARDED_ALLOW_IPS
-    environment variable if available, or '127.0.0.1'. Default: True. The field 'forwarded_allow_ips' is used only
-    if this field is set to False."""
+    """If True, trust the uvicorn default: the $FORWARDED_ALLOW_IPS environment variable if available, otherwise the
+    loopback address. If False, trust only what is listed in 'forwarded_allow_ips'. Default: True."""
 
     forwarded_allow_ips: list[str] = field(default_factory=lambda: [])
-    """Comma separated list of IP Addresses, IP Networks, or literals (e.g. UNIX Socket path) to trust with proxy
-    headers. The literal '*' means trust everything. This setting is applied only if 'set_default_forwarded_allow_ips'
-    is False."""
+    """List of IP Addresses, IP Networks, or literals (e.g. UNIX Socket path) to trust with proxy headers. An empty list
+    trusts nobody. The literal '*' trusts everyone, so any client can then spoof its address. A non-empty list requires
+    'set_default_forwarded_allow_ips' to be False. Default: []."""
 
     server_header: bool = True
     """Whether or not to enable default Server header; default: True."""
@@ -244,6 +242,10 @@ class UvicornHTTPConfigSection(ConfigSectionBase):
     date_header: bool = True
     """Whether or not to enable default Date header; default: True. Note: This flag doesn't have effect on the
     websockets implementation."""
+
+    def __post_init__(self) -> None:
+        if self.set_default_forwarded_allow_ips and self.forwarded_allow_ips:
+            raise ValueError("set set_default_forwarded_allow_ips = false to use forwarded_allow_ips")
 
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornHTTPConfigSection to a dictionary suitable for Uvicorn configuration."""

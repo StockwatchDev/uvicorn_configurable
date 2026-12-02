@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
-dependencies = ["application-settings>=0.5", "pydantic>=2.7"]
+dependencies = ["application-settings>=0.6.0", "pydantic>=2.7"]
 
 [project.urls]
 Homepage = "https://github.com/StockwatchDev/uvicorn_configurable"

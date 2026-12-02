@@ -154,3 +154,11 @@ def test_valid_values_are_accepted(section: type[Any], data: dict[str, Any]) -> 
     """
     config = section.set(data).as_uvicorn_config_dict()
     assert {key: config[key] for key in data} == data
+
+
+def test_ignored_forwarded_allow_ips_is_rejected() -> None:
+    """
+    A list that would be ignored is an error
+    """
+    with pytest.raises(ValidationError, match="set_default_forwarded_allow_ips = false"):
+        UvicornHTTPConfigSection.set({"forwarded_allow_ips": ["10.0.0.1"]})

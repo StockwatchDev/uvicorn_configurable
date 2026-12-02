@@ -45,7 +45,7 @@ rejected with a `ValidationError` when the configuration is loaded.
 | log_config            | str      | ""          | Logging configuration file. Supports `dictConfig()` formats (.json, .yaml). |
 | log_level             | str      | ""          | Log level (`'critical'`, `'error'`, `'warning'`, `'info'`, `'debug'`, `'trace'`). `""` keeps the level of the log configuration. |
 | access_log            | bool     | True        | Whether to enable an access log without changing the log level. |
-| use_colors            | int      | -1          | Enable/disable colorized log formatting. |
+| use_colors            | int      | -1          | Colored log output: `-1` = auto-detect, `0` = never, `1` = always. Applies only if `set_default_log_config` is `True`; with your own `log_config`, set `use_colors` in that file. |
 
 ## Implementation
 
@@ -75,13 +75,23 @@ rejected with a `ValidationError` when the configuration is loaded.
 |---------------------------|-------------|-------------|------------------|
 | root_path                | str         | ""          | ASGI root path for submounted applications. |
 | proxy_headers            | bool        | True        | Enable `X-Forwarded-*` headers for remote address info. |
-| set_default_forwarded_allow_ips | bool | True        | Use the  default for `forwarded_allow_ips`. |
-| forwarded_allow_ips      | list[str]   | []          | Trusted IPs for proxy headers. |
+| set_default_forwarded_allow_ips | bool | True        | Trust the `uvicorn` default instead of `forwarded_allow_ips`, see below. |
+| forwarded_allow_ips      | list[str]   | []          | Trusted IPs for proxy headers, see below. |
 | server_header            | bool        | True        | Enable the default `Server` header. |
 | date_header              | bool        | True        | Enable the default `Date` header. |
 
-## HTTPS
+Which clients are trusted with proxy headers:
 
+| `set_default_forwarded_allow_ips` | `forwarded_allow_ips` | Who is trusted |
+|------------------------------------|-----------------------|----------------|
+| `true` (default)                   | leave out             | The `uvicorn` default: `$FORWARDED_ALLOW_IPS` if set, otherwise loopback. |
+| `false`                            | `["10.0.0.1"]`        | Only the listed addresses. |
+| `false`                            | `[]`                  | Nobody. |
+| `false`                            | `["*"]`               | Everyone, so any client can spoof its address. |
+
+A non-empty `forwarded_allow_ips` with `set_default_forwarded_allow_ips = true` is rejected.
+
+## HTTPS
 | **Option**         | **Type** | **Default**              | **Description** |
 |---------------------|----------|--------------------------|------------------|
 | ssl_keyfile        | str      | ""                       | SSL key file path. |

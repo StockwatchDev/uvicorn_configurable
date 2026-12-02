@@ -38,7 +38,8 @@ app = "main:app"
 workers = 4
 
 [uvicorn.http]
-set_default_forwarded_allow_ips = "false"
+# needed to use forwarded_allow_ips; '*' trusts every client, only do this behind a proxy that you control
+set_default_forwarded_allow_ips = false
 forwarded_allow_ips = [ '*' ]
 
 [uvicorn.socket_binding]
