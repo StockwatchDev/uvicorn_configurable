@@ -1,93 +1,71 @@
-[tool.poetry]
+[project]
 name = "uvicorn_configurable"
-version = "0.2.0.dev"
+version = "0.2.0.dev0"
 description = "Adds an application_settings ConfigSection to uvicorn"
-authors = ["Stockwatchdevs <stockwatchdevs@gmail.com>"]
+authors = [{ name = "Stockwatchdevs", email = "stockwatchdevs@gmail.com" }]
 license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
-homepage = "https://github.com/StockwatchDev/uvicorn_configurable"
-repository = "https://github.com/StockwatchDev/uvicorn_configurable"
-# documentation = "https://stockwatchdev.github.io/uvicorn_configurable/stable/"
+requires-python = ">=3.11,<4.0"
 keywords = ["uvicorn", "asgi web server", "configuration", "application_settings", "dataclass", "pydantic", "toml"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Natural Language :: English",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
+dependencies = ["application-settings>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/StockwatchDev/uvicorn_configurable"
+Repository = "https://github.com/StockwatchDev/uvicorn_configurable"
+# Documentation = "https://stockwatchdev.github.io/uvicorn_configurable/stable/"
+# Changelog = "https://stockwatchdev.github.io/uvicorn_configurable/stable/CHANGELOG/"
+
+[dependency-groups]
+dev = ["uvicorn>=0.30", "loguru>=0.7"]
+testing = ["pytest>=7.0", "pytest-cov>=4.0.0"]
+testrunner = ["tox>=4.4.7"]
+style = ["black>=23.1.0", "isort>=5.12.0", "pylint>=3.0"]
+typing = ["mypy>=1.1.1,<3.0.0"]
+docs = [
+    "mkdocs>=1.5",
+    "mkdocs-gen-files>=0.5",
+    "mkdocs-include-markdown-plugin>=6.0",
+    "mkdocs-literate-nav>=0.6",
+    "mkdocs-material>=9.2",
+    "mkdocstrings-python>=1.5",
+    "pymdown-extensions>=10.1",
+    # "mkdocs-with-pdf>=0.9",
+]
+
+[tool.poetry]
 packages = [{include = "uvicorn_configurable", from = "src"}]
 include = [
-    { path = "CHANGELOG.md" },
-    { path = "LICENSE" },
-    { path = "README.md" },
+    { path = "CHANGELOG.md", format = "sdist" },
     { path = "tests", format = "sdist" },
     { path = "examples", format = "sdist" },
 ]
 
-# [tool.poetry.urls]
-# Changelog = "https://stockwatchdev.github.io/uvicorn_configurable/stable/CHANGELOG/"
-
-[tool.poetry.dependencies]
-application-settings = ">=0.5"
-python = ">=3.10,<4.0"
-
-[tool.poetry.group.dev]
-optional = true
-
-[tool.poetry.group.dev.dependencies]
-uvicorn = ">=0.30"
-loguru = ">=0.7"
-
-[tool.poetry.group.testing]
-optional = true
-
-[tool.poetry.group.testing.dependencies]
-pytest = ">=7.0"
-pytest-cov = ">=4.0.0"
-
-[tool.poetry.group.testrunner]
-optional = true
-
-[tool.poetry.group.testrunner.dependencies]
-tox = ">=4.4.7"
-
-[tool.poetry.group.style]
-optional = true
-
-[tool.poetry.group.style.dependencies]
-black = ">=23.1.0"
-isort = ">=5.12.0"
-pylint = ">=3.0"
-
-[tool.poetry.group.typing]
-optional = true
-
-[tool.poetry.group.typing.dependencies]
-mypy = ">=1.1.1,<3.0.0"
-
-[tool.poetry.group.docs]
-optional = true
-
-[tool.poetry.group.docs.dependencies]
-mkdocs = ">=1.5"
-mkdocs-gen-files = ">=0.5"
-mkdocs-include-markdown-plugin = ">=6.0"
-mkdocs-literate-nav = ">=0.6"
-mkdocs-material = ">=9.2"
-mkdocstrings-python = ">=1.5"
-pymdown-extensions = ">=10.1"
-# mkdocs-with-pdf = ">=0.9"
+# dependency groups are only installed when asked for
+[tool.poetry.group]
+dev = { optional = true }
+testing = { optional = true }
+testrunner = { optional = true }
+style = { optional = true }
+typing = { optional = true }
+docs = { optional = true }
 
 [build-system]
 build-backend = "poetry.core.masonry.api"
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.2"]
 
 [tool.pylint.MAIN]
 load-plugins = [
@@ -159,21 +137,21 @@ legacy_tox_ini = """
 isolated_build = true
 
 envlist =
-    py{310,311,312,313}-testing
-    py{310,311,312,313}-typing
+    py{311,312,313,314,315}-testing
+    py{311,312,313,314,315}-typing
     style
     docs
 
 [testenv]
 allowlist_externals = poetry
 
-[testenv:py{310,311,312,313}-testing]
+[testenv:py{311,312,313,314,315}-testing]
 commands_pre =
     poetry install --no-root --with testing -v
 commands =
     poetry run python -m pytest --cov-report xml:coverage.xml --cov-report term-missing --cov=uvicorn_configurable tests/ --import-mode importlib
 
-[testenv:py{310,311,312,313}-typing]
+[testenv:py{311,312,313,314,315}-typing]
 skip_install = true
 commands_pre =
     poetry install --with typing -v

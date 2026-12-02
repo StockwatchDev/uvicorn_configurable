@@ -9,7 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added 0.2.0 ###
 
-- Nothing yet.
+- Support for Python 3.14 and 3.15.
+
+### Changed 0.2.0 ###
+
+- Project metadata follows the packaging specifications (PEP 621, PEP 639, PEP 735).
+- Development requires Poetry 2.2 or newer.
+
+### Removed 0.2.0 ###
+
+- Support for Python 3.10.
 
 ## [0.1.0] - 2025-01-22 ##
 
