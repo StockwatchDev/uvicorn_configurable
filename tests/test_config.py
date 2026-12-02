@@ -45,12 +45,17 @@ def test_all_set_values_are_emitted() -> None:
     Values that are set end up in the dictionary, under keys that uvicorn accepts
     """
     config = UvicornConfigSection(
-        application=UvicornApplicationConfigSection(app="main:app"),
+        application=UvicornApplicationConfigSection(app="main:app", app_dir="src"),
         socket_binding=UvicornSocketBindingConfigSection(uds="/tmp/uvicorn.sock", fd=0),
-        development=UvicornDevelopmentConfigSection(reload_dirs=["src"]),
-        production=UvicornProductionConfigSection(workers=4),
+        development=UvicornDevelopmentConfigSection(
+            reload_dirs=["src"], reload_includes=["*.toml"], reload_excludes=["*.log"], reload_delay=1.0
+        ),
+        production=UvicornProductionConfigSection(workers=4, env_file=".env"),
+        implementation=UvicornImplementationConfigSection(ws_per_message_deflate=False),
         logging=UvicornLoggingConfigSection(set_default_log_config=False, log_config="log.json", log_level="debug"),
-        http=UvicornHTTPConfigSection(set_default_forwarded_allow_ips=False, forwarded_allow_ips=["10.0.0.1"]),
+        http=UvicornHTTPConfigSection(
+            set_default_forwarded_allow_ips=False, forwarded_allow_ips=["10.0.0.1"], headers=[("x-test", "yes")]
+        ),
         https=UvicornHTTPSConfigSection(
             ssl_keyfile="key.pem",
             ssl_keyfile_password="secret",
@@ -67,6 +72,13 @@ def test_all_set_values_are_emitted() -> None:
         "uds": "/tmp/uvicorn.sock",
         "fd": 0,
         "reload_dirs": ["src"],
+        "reload_includes": ["*.toml"],
+        "reload_excludes": ["*.log"],
+        "reload_delay": 1.0,
+        "app_dir": "src",
+        "env_file": ".env",
+        "ws_per_message_deflate": False,
+        "headers": [("x-test", "yes")],
         "workers": 4,
         "log_config": "log.json",
         "log_level": "debug",
@@ -81,6 +93,33 @@ def test_all_set_values_are_emitted() -> None:
         "timeout_graceful_shutdown": 0,
     }
     assert {key: config[key] for key in expected} == expected
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value"),
+    [
+        (UvicornProductionConfigSection, "timeout_worker_healthcheck", 10),
+        (UvicornImplementationConfigSection, "http2", True),
+        (UvicornImplementationConfigSection, "reset_contextvars", True),
+        (UvicornResourceLimitsConfigSection, "limit_max_requests_jitter", 3),
+    ],
+)
+def test_newer_options_are_emitted_only_when_set(section: type[Any], key: str, value: int) -> None:
+    """
+    Options that older uvicorn versions lack are left out unless set
+    """
+    assert key not in section().as_uvicorn_config_dict()
+    assert section.set({key: value}).as_uvicorn_config_dict()[key] == value
+    if key in UVICORN_PARAMETERS:
+        assert getattr(section(), key) == UVICORN_PARAMETERS[key].default
+
+
+def test_headers_from_arrays() -> None:
+    """
+    TOML arrays are accepted as header pairs
+    """
+    config = UvicornHTTPConfigSection.set({"headers": [["x-test", "yes"]]}).as_uvicorn_config_dict()
+    assert config["headers"] == [("x-test", "yes")]
 
 
 @pytest.mark.parametrize("value", [-1, -5])

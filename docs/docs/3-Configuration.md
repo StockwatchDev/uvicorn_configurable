@@ -16,11 +16,14 @@ decides:
 
 | **Options** | **Not set** |
 | --- | --- |
-| `app`, `uds`, `log_level`, `ssl_keyfile`, `ssl_keyfile_password`, `ssl_certfile`, `ssl_ca_certs`, `ssl_ciphers` | `""` |
+| `app`, `app_dir`, `env_file`, `uds`, `log_level`, `ssl_keyfile`, `ssl_keyfile_password`, `ssl_certfile`, `ssl_ca_certs`, `ssl_ciphers` | `""` |
 | `fd`, `limit_concurrency`, `limit_max_requests`, `timeout_graceful_shutdown` | any negative number |
 | `use_colors` | `-1` |
 | `workers` | `0` |
-| `reload_dirs` | `[]` |
+| `reload_dirs`, `reload_includes`, `reload_excludes`, `headers` | `[]` |
+
+Options marked with ² don't exist in older `uvicorn` versions, such as 0.30. They are only passed on if you change
+their default; on a version that lacks them, `uvicorn` then fails to start.
 
 ## Application ##
 
@@ -30,6 +33,7 @@ TOML table: `[uvicorn_config.application]`
 | --- | --- | --- | --- |
 | app | str | "" | The ASGI application to run, in the format `<module>:<attribute>`. Set to `""` if supplying the app instance. |
 | factory | bool | False | Whether to treat `app` as an application factory, i.e., a `() -> <ASGI app>` callable. |
+| app_dir | str | "" | Directory to add to `sys.path` to look for the app in. Only supported by `uvicorn.run`. |
 
 ## SocketBinding ##
 
@@ -50,6 +54,9 @@ TOML table: `[uvicorn_config.development]`
 | --- | --- | --- | --- |
 | reload | bool | False | Whether to enable auto-reload. Requires `app` to be set; `workers` is then ignored. |
 | reload_dirs | list[str] | [] | Directories to watch for Python file changes. Default: empty list, which implies to watch the current directory. |
+| reload_includes | list[str] | [] | Glob patterns of files to watch besides the Python files. Requires `watchfiles`. |
+| reload_excludes | list[str] | [] | Glob patterns of files not to watch. Requires `watchfiles`. |
+| reload_delay | float | 0.25 | Seconds between checks whether a reload is needed. |
 
 ## Production ##
 
@@ -58,6 +65,10 @@ TOML table: `[uvicorn_config.production]`
 | **Option** | **Type** | **Default** | **Description** |
 | --- | --- | --- | --- |
 | workers | int | 0 | Number of worker processes. Defaults to environment variable `$WEB_CONCURRENCY` or 1. |
+| env_file | str | "" | File with environment variables to load. Variables that are already set are not overridden. |
+| timeout_worker_healthcheck² | int | 5 | Seconds to wait for a worker to respond to a healthcheck. |
+
+² Not available in older `uvicorn` versions.
 
 ## Logging ##
 
@@ -86,8 +97,13 @@ TOML table: `[uvicorn_config.implementation]`
 | ws_ping_timeout | float | 20.0 | WebSocket ping timeout in seconds. |
 | lifespan | str | "auto" | Lifespan protocol implementation (`'auto'`, `'on'`, `'off'`). |
 | h11_max_incomplete_event_size | int | 16384 | Max bytes for buffering an incomplete event (h11). |
+| ws_per_message_deflate | bool | True | Compress WebSocket messages with per-message-deflate. |
+| http2² | bool | False | Enable HTTP/2. Requires `http = "zttp"` and the `zttp` package. |
+| reset_contextvars² | bool | False | Run each request with fresh context variables, hiding those set in the lifespan or by instrumentation. |
 
 ¹ Depending on the `uvicorn` version.
+
+² Not available in older `uvicorn` versions.
 
 ## ApplicationInterface ##
 
@@ -109,6 +125,7 @@ TOML table: `[uvicorn_config.http]`
 | forwarded_allow_ips | list[str] | [] | Trusted IPs for proxy headers, see below. |
 | server_header | bool | True | Enable the default `Server` header. |
 | date_header | bool | True | Enable the default `Date` header. |
+| headers | list[tuple[str, str]] | [] | Headers to add to every response, e.g. `[["x-frame-options", "DENY"]]`. |
 
 Which clients are trusted with proxy headers:
 
@@ -144,6 +161,9 @@ TOML table: `[uvicorn_config.resource_limits]`
 | limit_concurrency | int | -1 | Max concurrent connections/tasks. Negative implies not set. |
 | limit_max_requests | int | -1 | Max requests before terminating the process. Negative implies not set. |
 | backlog | int | 2048 | Max connections to hold in backlog. |
+| limit_max_requests_jitter² | int | 0 | Max random addition to `limit_max_requests`, so workers don't restart all at once. |
+
+² Not available in older `uvicorn` versions.
 
 ## Timeouts ##
 

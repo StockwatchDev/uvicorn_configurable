@@ -20,6 +20,13 @@ _NonNegativeInt = Annotated[int, Field(ge=0)]
 _NonNegativeFloat = Annotated[float, Field(ge=0)]
 
 
+def _pop_unset(uvicorn_config_dict: dict[str, Any], **unset_values: Any) -> None:
+    """Remove the items that have their 'not set' value, so that uvicorn versions without them keep working."""
+    for key, unset_value in unset_values.items():
+        if uvicorn_config_dict[key] == unset_value:
+            del uvicorn_config_dict[key]
+
+
 @attributes_doc
 @dataclass(frozen=True)
 class UvicornApplicationConfigSection(ConfigSectionBase):
@@ -32,11 +39,14 @@ class UvicornApplicationConfigSection(ConfigSectionBase):
     factory: bool = False
     """Whether or not to treat app as an application factory, i.e. a () -> <ASGI app> callable; default: False."""
 
+    app_dir: str = ""
+    """Directory to add to sys.path, to look for the app in. Only supported by uvicorn.run, not by uvicorn.Config.
+    Set to '' if you don't want to use this. Default: ''."""
+
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornApplicationConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
-        if not self.app:
-            uvicorn_config_dict.pop("app")
+        _pop_unset(uvicorn_config_dict, app="", app_dir="")
         return uvicorn_config_dict
 
 
@@ -76,18 +86,28 @@ class UvicornDevelopmentConfigSection(ConfigSectionBase):
     """ConfigSection for uvicorn, settings related to development."""
 
     reload: bool = False
-    """Whether or not to enable auto-reload, which requires 'app' to be set and makes uvicorn ignore 'workers'. Of the
-    uvicorn settings that tune reloading, only 'reload_dirs' can be configured. Default: False."""
+    """Whether or not to enable auto-reload, which requires 'app' to be set and makes uvicorn ignore 'workers'.
+    Default: False."""
 
     reload_dirs: list[str] = field(default_factory=lambda: [])
     """Specify which directories to watch for python file changes. If an empty list, then by default the whole current
     directory will be watched. Default: []."""
 
+    reload_includes: list[str] = field(default_factory=lambda: [])
+    """Glob patterns of files to watch in addition to the python files. Requires the watchfiles package, which is part
+    of the uvicorn [standard] optional extras. Default: []."""
+
+    reload_excludes: list[str] = field(default_factory=lambda: [])
+    """Glob patterns of files not to watch. Requires the watchfiles package, which is part of the uvicorn [standard]
+    optional extras. Default: []."""
+
+    reload_delay: _NonNegativeFloat = 0.25
+    """Delay, in seconds, between checks whether the app needs to be reloaded. Default: 0.25."""
+
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornDevelopmentConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
-        if not self.reload_dirs:
-            uvicorn_config_dict.pop("reload_dirs")
+        _pop_unset(uvicorn_config_dict, reload_dirs=[], reload_includes=[], reload_excludes=[], reload_delay=0.25)
         return uvicorn_config_dict
 
 
@@ -100,11 +120,19 @@ class UvicornProductionConfigSection(ConfigSectionBase):
     """Use multiple worker processes. Set to 0 to obtain the uvicorn default, which is setting it to the
     $WEB_CONCURRENCY environment variable if available, or 1. Default: 0."""
 
+    env_file: str = ""
+    """File with environment variables that uvicorn loads, without overriding variables that are already set. Set to ''
+    if you don't want to use this. Default: ''."""
+
+    timeout_worker_healthcheck: _NonNegativeInt = 5
+    """Maximum number of seconds to wait for a worker to respond to a healthcheck. Not available in older uvicorn
+    versions. Default: 5."""
+
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornProductionConfigSection to a dictionary suitable for Uvicorn configuration."""
-        if self.workers:
-            return asdict(self)
-        return {}
+        uvicorn_config_dict = asdict(self)
+        _pop_unset(uvicorn_config_dict, workers=0, env_file="", timeout_worker_healthcheck=5)
+        return uvicorn_config_dict
 
 
 @attributes_doc
@@ -194,9 +222,22 @@ class UvicornImplementationConfigSection(ConfigSectionBase):  # pylint: disable=
     """Sets the maximum number of bytes to buffer of an incomplete event. Only available for h11 HTTP protocol
     implementation. Default: '16384' (16 KB)."""
 
+    ws_per_message_deflate: bool = True
+    """Whether or not to enable per-message-deflate compression of WebSocket messages. Default: True."""
+
+    http2: bool = False
+    """Whether or not to enable HTTP/2, which requires http = 'zttp' and the zttp package. Not available in older
+    uvicorn versions. Default: False."""
+
+    reset_contextvars: bool = False
+    """Whether or not to run each request with fresh context variables, which hides those set in the lifespan or by
+    external instrumentation. Not available in older uvicorn versions. Default: False."""
+
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornImplementationConfigSection to a dictionary suitable for Uvicorn configuration."""
-        return asdict(self)
+        uvicorn_config_dict = asdict(self)
+        _pop_unset(uvicorn_config_dict, ws_per_message_deflate=True, http2=False, reset_contextvars=False)
+        return uvicorn_config_dict
 
 
 @attributes_doc
@@ -243,6 +284,9 @@ class UvicornHTTPConfigSection(ConfigSectionBase):
     """Whether or not to enable default Date header; default: True. Note: This flag doesn't have effect on the
     websockets implementation."""
 
+    headers: list[tuple[str, str]] = field(default_factory=lambda: [])
+    """Headers to add to every response, as [name, value] pairs. Default: []."""
+
     def __post_init__(self) -> None:
         if self.set_default_forwarded_allow_ips and self.forwarded_allow_ips:
             raise ValueError("set set_default_forwarded_allow_ips = false to use forwarded_allow_ips")
@@ -251,6 +295,7 @@ class UvicornHTTPConfigSection(ConfigSectionBase):
         """Converts UvicornHTTPConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
         uvicorn_config_dict.pop("set_default_forwarded_allow_ips")
+        _pop_unset(uvicorn_config_dict, headers=[])
         if self.set_default_forwarded_allow_ips:
             uvicorn_config_dict.pop("forwarded_allow_ips")
         return uvicorn_config_dict
@@ -318,9 +363,14 @@ class UvicornResourceLimitsConfigSection(ConfigSectionBase):
     backlog: _NonNegativeInt = 2048
     """Maximum number of connections to hold in backlog. Relevant for heavy incoming traffic. Default: 2048."""
 
+    limit_max_requests_jitter: _NonNegativeInt = 0
+    """Maximum number of requests randomly added to limit_max_requests, so that workers don't all restart at the same
+    time. Not available in older uvicorn versions. Default: 0."""
+
     def as_uvicorn_config_dict(self) -> dict[str, Any]:
         """Converts UvicornResourceLimitsConfigSection to a dictionary suitable for Uvicorn configuration."""
         uvicorn_config_dict = asdict(self)
+        _pop_unset(uvicorn_config_dict, limit_max_requests_jitter=0)
         if self.limit_concurrency < 0:
             uvicorn_config_dict.pop("limit_concurrency")
         if self.limit_max_requests < 0:

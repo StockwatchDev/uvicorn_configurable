@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for Python 3.14 and 3.15.
 - All config section classes can be imported from `uvicorn_configurable`.
 - A `uvicorn` extra that installs `uvicorn` 0.30 or newer.
+- Options `app_dir`, `env_file`, `headers`, `reload_includes`, `reload_excludes`, `reload_delay`,
+  `ws_per_message_deflate`, `http2`, `reset_contextvars`, `limit_max_requests_jitter` and
+  `timeout_worker_healthcheck`.
 
 ### Changed 0.2.0 ###
 
