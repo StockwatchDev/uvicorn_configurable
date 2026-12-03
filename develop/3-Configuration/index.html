@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -721,6 +721,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/uvicorn_configurable/uvicorn_application_config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uvicorn_application_config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -919,9 +947,48 @@
 <h1 id="configuration-options">Configuration Options</h1>
 <p>This document provides a tabular overview of the configuration options available in the <code>uvicorn_configurable</code> module.
 For clarity, the division into subsections as done in the <a href="https://www.uvicorn.org/settings/">uvicorn documentation</a>
-is followed here as well. The description of the options is taken from the 
+is followed here as well. The description of the options is taken from the
 <a href="https://www.uvicorn.org/settings/">uvicorn documentation</a>, with minor modifications where needed.</p>
+<p>Values outside the listed options, negative numbers where they have no meaning and a <code>port</code> above 65535 are
+rejected with a <code>ValidationError</code> when the configuration is loaded.</p>
+<p>The examples assume that your config class has a field <code>uvicorn_config: UvicornConfigSection</code>. Every section below is
+then a TOML table within <code>uvicorn_config</code>; if you name the field differently, the table names change accordingly.</p>
+<p>TOML has no value for "nothing", so some options have a special value that means "not set", in which case <code>uvicorn</code>
+decides:</p>
+<table>
+<thead>
+<tr>
+<th><strong>Options</strong></th>
+<th><strong>Not set</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app</code>, <code>app_dir</code>, <code>env_file</code>, <code>uds</code>, <code>log_level</code>, <code>ssl_keyfile</code>, <code>ssl_keyfile_password</code>, <code>ssl_certfile</code>, <code>ssl_ca_certs</code>, <code>ssl_ciphers</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>fd</code>, <code>limit_concurrency</code>, <code>limit_max_requests</code>, <code>timeout_graceful_shutdown</code></td>
+<td>any negative number</td>
+</tr>
+<tr>
+<td><code>use_colors</code></td>
+<td><code>-1</code></td>
+</tr>
+<tr>
+<td><code>workers</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>reload_dirs</code>, <code>reload_includes</code>, <code>reload_excludes</code>, <code>headers</code></td>
+<td><code>[]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Options marked with ² don't exist in older <code>uvicorn</code> versions, such as 0.30. They are only passed on if you change
+their default; on a version that lacks them, <code>uvicorn</code> then fails to start.</p>
 <h2 id="application">Application</h2>
+<p>TOML table: <code>[uvicorn_config.application]</code></p>
 <table>
 <thead>
 <tr>
@@ -944,9 +1011,16 @@ is followed here as well. The description of the options is taken from the
 <td>False</td>
 <td>Whether to treat <code>app</code> as an application factory, i.e., a <code>() -&gt; &lt;ASGI app&gt;</code> callable.</td>
 </tr>
+<tr>
+<td>app_dir</td>
+<td>str</td>
+<td>""</td>
+<td>Directory to add to <code>sys.path</code> to look for the app in. Only supported by <code>uvicorn.run</code>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="socketbinding">SocketBinding</h2>
+<p>TOML table: <code>[uvicorn_config.socket_binding]</code></p>
 <table>
 <thead>
 <tr>
@@ -984,6 +1058,7 @@ is followed here as well. The description of the options is taken from the
 </tbody>
 </table>
 <h2 id="development">Development</h2>
+<p>TOML table: <code>[uvicorn_config.development]</code></p>
 <table>
 <thead>
 <tr>
@@ -998,7 +1073,7 @@ is followed here as well. The description of the options is taken from the
 <td>reload</td>
 <td>bool</td>
 <td>False</td>
-<td>Whether to enable auto-reload.</td>
+<td>Whether to enable auto-reload. Requires <code>app</code> to be set; <code>workers</code> is then ignored.</td>
 </tr>
 <tr>
 <td>reload_dirs</td>
@@ -1006,9 +1081,28 @@ is followed here as well. The description of the options is taken from the
 <td>[]</td>
 <td>Directories to watch for Python file changes. Default: empty list, which implies to watch the current directory.</td>
 </tr>
+<tr>
+<td>reload_includes</td>
+<td>list[str]</td>
+<td>[]</td>
+<td>Glob patterns of files to watch besides the Python files. Requires <code>watchfiles</code>.</td>
+</tr>
+<tr>
+<td>reload_excludes</td>
+<td>list[str]</td>
+<td>[]</td>
+<td>Glob patterns of files not to watch. Requires <code>watchfiles</code>.</td>
+</tr>
+<tr>
+<td>reload_delay</td>
+<td>float</td>
+<td>0.25</td>
+<td>Seconds between checks whether a reload is needed.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="production">Production</h2>
+<p>TOML table: <code>[uvicorn_config.production]</code></p>
 <table>
 <thead>
 <tr>
@@ -1025,9 +1119,23 @@ is followed here as well. The description of the options is taken from the
 <td>0</td>
 <td>Number of worker processes. Defaults to environment variable <code>$WEB_CONCURRENCY</code> or 1.</td>
 </tr>
+<tr>
+<td>env_file</td>
+<td>str</td>
+<td>""</td>
+<td>File with environment variables to load. Variables that are already set are not overridden.</td>
+</tr>
+<tr>
+<td>timeout_worker_healthcheck²</td>
+<td>int</td>
+<td>5</td>
+<td>Seconds to wait for a worker to respond to a healthcheck.</td>
+</tr>
 </tbody>
 </table>
+<p>² Not available in older <code>uvicorn</code> versions.</p>
 <h2 id="logging">Logging</h2>
+<p>TOML table: <code>[uvicorn_config.logging]</code></p>
 <table>
 <thead>
 <tr>
@@ -1042,19 +1150,19 @@ is followed here as well. The description of the options is taken from the
 <td>set_default_log_config</td>
 <td>bool</td>
 <td>True</td>
-<td>Whether to use the default  log configuration.</td>
+<td>Whether to use the default log configuration of <code>uvicorn</code>.</td>
 </tr>
 <tr>
 <td>log_config</td>
 <td>str</td>
 <td>""</td>
-<td>Logging configuration file. Supports <code>dictConfig()</code> formats (.json, .yaml).</td>
+<td>Logging configuration file. Requires <code>set_default_log_config = false</code>, otherwise it is rejected. Supports <code>dictConfig()</code> formats (.json, .yaml); other files are processed with <code>fileConfig()</code>. With <code>set_default_log_config = false</code>, <code>""</code> means no log configuration.</td>
 </tr>
 <tr>
 <td>log_level</td>
 <td>str</td>
-<td>"info"</td>
-<td>Log level (<code>'critical'</code>, <code>'error'</code>, <code>'warning'</code>, <code>'info'</code>, <code>'debug'</code>, <code>'trace'</code>).</td>
+<td>""</td>
+<td>Log level (<code>'critical'</code>, <code>'error'</code>, <code>'warning'</code>, <code>'info'</code>, <code>'debug'</code>, <code>'trace'</code>). <code>""</code> keeps the level of the log configuration.</td>
 </tr>
 <tr>
 <td>access_log</td>
@@ -1066,11 +1174,12 @@ is followed here as well. The description of the options is taken from the
 <td>use_colors</td>
 <td>int</td>
 <td>-1</td>
-<td>Enable/disable colorized log formatting.</td>
+<td>Colored log output: <code>-1</code> = auto-detect, <code>0</code> = never, <code>1</code> = always. <code>0</code> and <code>1</code> require <code>set_default_log_config = true</code>, otherwise they are rejected; with your own <code>log_config</code>, set <code>use_colors</code> in that file.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="implementation">Implementation</h2>
+<p>TOML table: <code>[uvicorn_config.implementation]</code></p>
 <table>
 <thead>
 <tr>
@@ -1085,19 +1194,19 @@ is followed here as well. The description of the options is taken from the
 <td>loop</td>
 <td>str</td>
 <td>"auto"</td>
-<td>Event loop implementation (<code>'auto'</code>, <code>'asyncio'</code>, <code>'uvloop'</code>).</td>
+<td>Event loop implementation (<code>'auto'</code>, <code>'none'</code>, <code>'asyncio'</code>, <code>'uvloop'</code>, <code>'zuvloop'</code>¹ or <code>'&lt;module&gt;:&lt;attribute&gt;'</code>).</td>
 </tr>
 <tr>
 <td>http</td>
 <td>str</td>
 <td>"auto"</td>
-<td>HTTP protocol implementation (<code>'auto'</code>, <code>'h11'</code>, <code>'httptools'</code>).</td>
+<td>HTTP protocol implementation (<code>'auto'</code>, <code>'h11'</code>, <code>'httptools'</code>, <code>'zttp'</code>¹ or <code>'&lt;module&gt;:&lt;attribute&gt;'</code>).</td>
 </tr>
 <tr>
 <td>ws</td>
 <td>str</td>
 <td>"auto"</td>
-<td>WebSocket protocol implementation (<code>'auto'</code>, <code>'none'</code>, <code>'websockets'</code>, <code>'wsproto'</code>).</td>
+<td>WebSocket protocol implementation (<code>'auto'</code>, <code>'none'</code>, <code>'websockets'</code>, <code>'websockets-sansio'</code>¹, <code>'wsproto'</code> or <code>'&lt;module&gt;:&lt;attribute&gt;'</code>).</td>
 </tr>
 <tr>
 <td>ws_max_size</td>
@@ -1135,9 +1244,30 @@ is followed here as well. The description of the options is taken from the
 <td>16384</td>
 <td>Max bytes for buffering an incomplete event (h11).</td>
 </tr>
+<tr>
+<td>ws_per_message_deflate</td>
+<td>bool</td>
+<td>True</td>
+<td>Compress WebSocket messages with per-message-deflate.</td>
+</tr>
+<tr>
+<td>http2²</td>
+<td>bool</td>
+<td>False</td>
+<td>Enable HTTP/2. Requires <code>http = "zttp"</code> and the <code>zttp</code> package.</td>
+</tr>
+<tr>
+<td>reset_contextvars²</td>
+<td>bool</td>
+<td>False</td>
+<td>Run each request with fresh context variables, hiding those set in the lifespan or by instrumentation.</td>
+</tr>
 </tbody>
 </table>
+<p>¹ Depending on the <code>uvicorn</code> version.</p>
+<p>² Not available in older <code>uvicorn</code> versions.</p>
 <h2 id="applicationinterface">ApplicationInterface</h2>
+<p>TOML table: <code>[uvicorn_config.application_interface]</code></p>
 <table>
 <thead>
 <tr>
@@ -1157,6 +1287,7 @@ is followed here as well. The description of the options is taken from the
 </tbody>
 </table>
 <h2 id="http">HTTP</h2>
+<p>TOML table: <code>[uvicorn_config.http]</code></p>
 <table>
 <thead>
 <tr>
@@ -1183,13 +1314,13 @@ is followed here as well. The description of the options is taken from the
 <td>set_default_forwarded_allow_ips</td>
 <td>bool</td>
 <td>True</td>
-<td>Use the  default for <code>forwarded_allow_ips</code>.</td>
+<td>Trust the <code>uvicorn</code> default instead of <code>forwarded_allow_ips</code>, see below.</td>
 </tr>
 <tr>
 <td>forwarded_allow_ips</td>
 <td>list[str]</td>
 <td>[]</td>
-<td>Trusted IPs for proxy headers.</td>
+<td>Trusted IPs for proxy headers, see below.</td>
 </tr>
 <tr>
 <td>server_header</td>
@@ -1203,9 +1334,49 @@ is followed here as well. The description of the options is taken from the
 <td>True</td>
 <td>Enable the default <code>Date</code> header.</td>
 </tr>
+<tr>
+<td>headers</td>
+<td>list[tuple[str, str]]</td>
+<td>[]</td>
+<td>Headers to add to every response, e.g. <code>[["x-frame-options", "DENY"]]</code>.</td>
+</tr>
 </tbody>
 </table>
+<p>Which clients are trusted with proxy headers:</p>
+<table>
+<thead>
+<tr>
+<th><code>set_default_forwarded_allow_ips</code></th>
+<th><code>forwarded_allow_ips</code></th>
+<th>Who is trusted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>true</code> (default)</td>
+<td>leave out</td>
+<td>The <code>uvicorn</code> default: <code>$FORWARDED_ALLOW_IPS</code> if set, otherwise loopback.</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td><code>["10.0.0.1"]</code></td>
+<td>Only the listed addresses.</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td><code>[]</code></td>
+<td>Nobody.</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td><code>["*"]</code></td>
+<td>Everyone, so any client can spoof its address.</td>
+</tr>
+</tbody>
+</table>
+<p>A non-empty <code>forwarded_allow_ips</code> with <code>set_default_forwarded_allow_ips = true</code> is rejected.</p>
 <h2 id="https">HTTPS</h2>
+<p>TOML table: <code>[uvicorn_config.https]</code></p>
 <table>
 <thead>
 <tr>
@@ -1255,12 +1426,13 @@ is followed here as well. The description of the options is taken from the
 <tr>
 <td>ssl_ciphers</td>
 <td>str</td>
-<td>"TLSv1"</td>
-<td>Ciphers to use.</td>
+<td>""</td>
+<td>Ciphers to use. <code>""</code> implies the default ciphers of Python's <code>ssl</code> module.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="resourcelimits">ResourceLimits</h2>
+<p>TOML table: <code>[uvicorn_config.resource_limits]</code></p>
 <table>
 <thead>
 <tr>
@@ -1275,13 +1447,13 @@ is followed here as well. The description of the options is taken from the
 <td>limit_concurrency</td>
 <td>int</td>
 <td>-1</td>
-<td>Max concurrent connections/tasks.</td>
+<td>Max concurrent connections/tasks. Negative implies not set.</td>
 </tr>
 <tr>
 <td>limit_max_requests</td>
 <td>int</td>
 <td>-1</td>
-<td>Max requests before terminating the process.</td>
+<td>Max requests before terminating the process. Negative implies not set.</td>
 </tr>
 <tr>
 <td>backlog</td>
@@ -1289,9 +1461,17 @@ is followed here as well. The description of the options is taken from the
 <td>2048</td>
 <td>Max connections to hold in backlog.</td>
 </tr>
+<tr>
+<td>limit_max_requests_jitter²</td>
+<td>int</td>
+<td>0</td>
+<td>Max random addition to <code>limit_max_requests</code>, so workers don't restart all at once.</td>
+</tr>
 </tbody>
 </table>
+<p>² Not available in older <code>uvicorn</code> versions.</p>
 <h2 id="timeouts">Timeouts</h2>
+<p>TOML table: <code>[uvicorn_config.timeouts]</code></p>
 <table>
 <thead>
 <tr>
@@ -1312,7 +1492,7 @@ is followed here as well. The description of the options is taken from the
 <td>timeout_graceful_shutdown</td>
 <td>int</td>
 <td>-1</td>
-<td>Max seconds for graceful shutdown before termination.</td>
+<td>Max seconds for graceful shutdown before termination. Negative implies not set.</td>
 </tr>
 </tbody>
 </table>
@@ -1445,10 +1625,10 @@ is followed here as well. The description of the options is taken from the
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

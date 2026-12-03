@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -426,6 +426,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#changed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -645,6 +678,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/uvicorn_configurable/uvicorn_application_config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uvicorn_application_config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -711,6 +772,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#changed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed 0.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -771,7 +865,38 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h2 id="020-unreleased">[0.2.0] - Unreleased</h2>
 <h3 id="added-020">Added 0.2.0</h3>
 <ul>
-<li>Nothing yet.</li>
+<li>Support for Python 3.14 and 3.15.</li>
+<li>Run <code>uvicorn</code> with only a config file: <code>python -m uvicorn_configurable -c config.toml</code>, or call
+  <code>run_uvicorn_from_cli()</code>. Both use the new <code>UvicornStandaloneConfig</code>.</li>
+<li>All config section classes can be imported from <code>uvicorn_configurable</code>.</li>
+<li>A <code>uvicorn</code> extra that installs <code>uvicorn</code> 0.30 or newer.</li>
+<li>Options <code>app_dir</code>, <code>env_file</code>, <code>headers</code>, <code>reload_includes</code>, <code>reload_excludes</code>, <code>reload_delay</code>,
+  <code>ws_per_message_deflate</code>, <code>http2</code>, <code>reset_contextvars</code>, <code>limit_max_requests_jitter</code> and
+  <code>timeout_worker_healthcheck</code>.</li>
+</ul>
+<h3 id="changed-020">Changed 0.2.0</h3>
+<ul>
+<li>Project metadata follows the packaging specifications (PEP 621, PEP 639, PEP 735).</li>
+<li>Development requires Poetry 2.2 or newer.</li>
+<li><code>log_level</code> defaults to <code>""</code>, so it no longer overrides the levels in a <code>log_config</code> file. If you set
+  <code>set_default_log_config = false</code> without a <code>log_config</code>, set <code>log_level</code> explicitly to keep info logging.</li>
+<li><code>ssl_ciphers</code> defaults to <code>""</code>, which implies the default ciphers of Python's <code>ssl</code> module.</li>
+<li>Invalid option values and out-of-range numbers are rejected with a <code>ValidationError</code>.</li>
+<li>A non-empty <code>forwarded_allow_ips</code> is rejected unless <code>set_default_forwarded_allow_ips</code> is <code>false</code>; it used to be
+  silently ignored.</li>
+<li>A <code>log_config</code> is rejected unless <code>set_default_log_config</code> is <code>false</code>; it used to be silently ignored.</li>
+<li><code>use_colors</code> <code>0</code> or <code>1</code> is rejected if <code>set_default_log_config</code> is <code>false</code>; it used to be silently ignored.</li>
+<li>Requires <code>application_settings</code> 0.6.0 or newer, because of a bug with boolean values in older versions.</li>
+</ul>
+<h3 id="fixed-020">Fixed 0.2.0</h3>
+<ul>
+<li>The default <code>ssl_ciphers = "TLSv1"</code> disabled the AES-GCM and ChaCha20 suites and listed unauthenticated ones.</li>
+<li>Negative values other than -1 for <code>limit_concurrency</code>, <code>limit_max_requests</code> and <code>timeout_graceful_shutdown</code>
+  were passed on to uvicorn.</li>
+</ul>
+<h3 id="removed-020">Removed 0.2.0</h3>
+<ul>
+<li>Support for Python 3.10.</li>
 </ul>
 <h2 id="010-2025-01-22">[0.1.0] - 2025-01-22</h2>
 <h3 id="added-010">Added 0.1.0</h3>
@@ -828,10 +953,10 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
